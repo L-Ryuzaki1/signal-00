@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>СИГНАЛ // КУХНЯ</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="flash"></div>
+
+  <!-- Стартовая заставка -->
+  <div id="intro-screen">
+    <div class="intro-content">
+      <div class="intro-tag">СИСТЕМА ВОСПРИЯТИЯ // АВТОНОМНЫЙ РЕЖИМ</div>
+      <h1 class="intro-title">СИГНАЛ 00:00</h1>
+      <p class="intro-subtitle">
+        Всё на своих местах. Никуда не нужно спешить.<br>
+        Просто поддерживай тепло и не приглядывайся к деталям.
+      </p>
+      <button id="start-btn" onclick="startGame()">ВОЙТИ В СИГНАЛ</button>
+    </div>
+  </div>
+
+  <!-- Слой 2.5D сцены -->
+  <div id="viewport">
+    <div id="bg-layer" class="bg-illusion"></div>
+    <canvas id="scene-canvas"></canvas>
+    <div id="vignette"></div>
+  </div>
+
+  <!-- Верхний HUD -->
+  <div id="hud">
+    <div id="signal-box">
+      <span id="signal-text">ЧИСТОТА СИГНАЛА: 94%</span>
+      <div class="bar-bg"><div id="signal-bar"></div></div>
+    </div>
+    <div id="controls-hint">Двигай мышью, чтобы осмотреться по сторонам</div>
+  </div>
+
+  <!-- Нижний блок диалогов -->
+  <div id="dialogue-box">
+    <div id="subtitle"></div>
+    <div id="choices-container"></div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
+
