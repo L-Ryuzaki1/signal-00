@@ -1196,31 +1196,33 @@ function applyMobileScale() {
   const isTouch = "ontouchstart" in window || navigator.maxTouchPoints > 0;
   if (!isTouch && window.innerHeight > 560) return;
 
-  const scale = Math.min(0.62, Math.max(0.45, window.innerHeight / 780));
+  const scale = Math.min(0.58, Math.max(0.42, window.innerHeight / 820));
   const box = document.getElementById("dialogue-box");
   const hud = document.getElementById("hud");
   const hint = document.getElementById("controls-hint");
   const intro = document.querySelector(".intro-content");
 
-  if (hint) hint.style.display = "none";
+  if (hint) hint.style.setProperty("display", "none", "important");
 
   if (hud) {
-    hud.style.transform = `scale(${scale + 0.08})`;
-    hud.style.transformOrigin = "top left";
+    hud.style.setProperty("transform", `scale(${scale + 0.1})`, "important");
+    hud.style.setProperty("transform-origin", "top left", "important");
   }
 
   if (box) {
-    box.style.left = "50%";
-    box.style.bottom = "10px";
-    box.style.width = "720px";
-    box.style.maxWidth = "92vw";
-    box.style.transform = `translateX(-50%) scale(${scale})`;
-    box.style.transformOrigin = "bottom center";
+    box.style.setProperty("left", "50%", "important");
+    box.style.setProperty("right", "auto", "important");
+    box.style.setProperty("bottom", "10px", "important");
+    box.style.setProperty("width", "860px", "important");
+    box.style.setProperty("max-width", "none", "important");
+    box.style.setProperty("max-height", "none", "important");
+    box.style.setProperty("transform", `translateX(-50%) scale(${scale})`, "important");
+    box.style.setProperty("transform-origin", "bottom center", "important");
   }
 
   if (intro) {
-    intro.style.transform = `scale(${scale + 0.08})`;
-    intro.style.transformOrigin = "center center";
+    intro.style.setProperty("transform", `scale(${scale + 0.12})`, "important");
+    intro.style.setProperty("transform-origin", "center center", "important");
   }
 }
 
