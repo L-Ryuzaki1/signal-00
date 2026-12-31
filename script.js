@@ -1196,7 +1196,7 @@ function applyMobileScale() {
   const isTouch = "ontouchstart" in window || navigator.maxTouchPoints > 0;
   if (!isTouch && window.innerHeight > 560) return;
 
-  const scale = Math.min(0.58, Math.max(0.42, window.innerHeight / 820));
+ const scale = Math.min(0.68, Math.max(0.52, window.innerHeight / 680));
   const box = document.getElementById("dialogue-box");
   const hud = document.getElementById("hud");
   const hint = document.getElementById("controls-hint");
