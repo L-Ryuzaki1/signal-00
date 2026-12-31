@@ -18,7 +18,10 @@ let state = {
   roadOffset: 0,
   roadSpeed: 0.035,
   fallProgress: 0,
-  symptomLevel: 0
+  symptomLevel: 0,
+  hoverShift: 0,
+  hoverShift: 0,
+  coldShift: 0
 };
 
 function startGame() {
@@ -231,7 +234,6 @@ const storyNodes = {
       }
     ]
   },
-
   car_start: {
     loc: "car",
     text: "Ночной проспект летит навстречу ровной неоновой лентой. Ни одной попутной машины, ни одного красного светофора. Впереди открывается въезд в длинный освещенный тоннель.",
@@ -431,6 +433,7 @@ const storyNodes = {
     ]
   }
 };
+
 function goToNode(nodeKey) {
   const node = storyNodes[nodeKey];
   if (!node) return;
@@ -442,14 +445,44 @@ function goToNode(nodeKey) {
   }
 
   state.currentNode = nodeKey;
+  state.hoverShift = 0;
   subtitle.textContent = node.text;
   choicesContainer.innerHTML = "";
 
-  node.choices.forEach(ch => {
+  node.choices.forEach((ch, idx) => {
     const btn = document.createElement("button");
     btn.className = "choice-btn";
     btn.textContent = ch.label;
-    btn.onclick = ch.action;
+
+    const actionStr = ch.action.toString();
+    const isCold =
+      actionStr.includes("state.signal -=") ||
+      actionStr.includes("state.signal = 0") ||
+      actionStr.includes("silence") ||
+      (nodeKey === "car_start" && idx === 0) ||
+      (nodeKey === "car_sprint" && idx === 1);
+
+    const isWarm = !isCold;
+
+    btn.onclick = () => {
+      state.hoverShift = 0;
+      if (isWarm) {
+        state.warmFlash = Math.max(state.warmFlash, 0.85);
+        state.coldShift = Math.max(0, state.coldShift - 0.35);
+      } else {
+        state.coldShift = Math.min(1, state.coldShift + 0.45);
+        state.warmFlash = 0;
+      }
+      ch.action();
+    };
+
+    btn.onmouseenter = () => {
+      state.hoverShift = isCold ? 0.55 : -0.55;
+    };
+    btn.onmouseleave = () => {
+      state.hoverShift = 0;
+    };
+
     choicesContainer.appendChild(btn);
   });
 }
@@ -524,7 +557,6 @@ function drawKitchenScene(w, h, sigRatio, offsetX, offsetY) {
   ctx.save();
   ctx.globalAlpha = Math.max(0.25, sigRatio);
 
-  // Окно слева на фоне
   const winX = cx - 340 + offsetX * 0.45;
   const winY = cy - 170 + offsetY * 0.45;
   const winW = 140;
@@ -541,7 +573,6 @@ function drawKitchenScene(w, h, sigRatio, offsetX, offsetY) {
   ctx.fillRect(winX, winY, winW, winH);
   ctx.strokeRect(winX, winY, winW, winH);
 
-  // Рама окна
   ctx.beginPath();
   ctx.moveTo(winX + winW * 0.62, winY);
   ctx.lineTo(winX + winW * 0.62, winY + winH);
@@ -549,7 +580,6 @@ function drawKitchenScene(w, h, sigRatio, offsetX, offsetY) {
   ctx.lineTo(winX + winW, winY + winH * 0.42);
   ctx.stroke();
 
-  // Холодильник справа на фоне
   const fridgeHum = isFridgeNode ? Math.sin(state.time * 45) * 1.5 : Math.sin(state.time * 30) * 0.4;
   const frX = cx + 230 + offsetX * 0.55 + fridgeHum;
   const frY = cy - 155 + offsetY * 0.55;
@@ -562,7 +592,6 @@ function drawKitchenScene(w, h, sigRatio, offsetX, offsetY) {
   ctx.fillRect(frX, frY, frW, frH);
   ctx.strokeRect(frX, frY, frW, frH);
 
-  // Дверца и ручки холодильника
   ctx.beginPath();
   ctx.moveTo(frX, frY + 85);
   ctx.lineTo(frX + frW, frY + 85);
@@ -826,12 +855,14 @@ function drawRooftopScene(w, h, sigRatio, offsetX, offsetY) {
     }
     ctx.restore();
   } else {
-    state.fallProgress = Math.min(1, state.fallProgress + 0.012);
-    const voidGlow = ctx.createRadialGradient(w / 2, h * 0.7, 10, w / 2, h * 0.7, w * (0.3 + state.fallProgress * 0.6));
-    voidGlow.addColorStop(0, "rgba(255, 255, 255, 0.95)");
-    voidGlow.addColorStop(0.5, "rgba(226, 232, 240, 0.5)");
-    voidGlow.addColorStop(1, "rgba(255, 255, 255, 0)");
-    ctx.fillStyle = voidGlow;
+    state.fallProgress = Math.min(1, state.fallProgress + 0.015);
+    const darkVoid = ctx.createRadialGradient(
+      w / 2, h / 2, w * Math.max(0.01, 0.25 - state.fallProgress * 0.24),
+      w / 2, h / 2, w * Math.max(0.05, 0.55 - state.fallProgress * 0.45)
+    );
+    darkVoid.addColorStop(0, `rgba(0, 0, 0, ${0.75 + state.fallProgress * 0.25})`);
+    darkVoid.addColorStop(1, "rgba(0, 0, 0, 1)");
+    ctx.fillStyle = darkVoid;
     ctx.fillRect(0, 0, w, h);
   }
 
@@ -880,7 +911,7 @@ function drawRooftopScene(w, h, sigRatio, offsetX, offsetY) {
   }
   ctx.restore();
 
-  if (state.symptomLevel > 0) {
+  if (state.symptomLevel > 0 && !isEdgeNode) {
     const fastHeart = Math.pow(Math.sin(state.time * 7.5), 2);
     const innerR = w * Math.max(0.12, 0.45 - state.symptomLevel * 0.25 - fastHeart * 0.08);
     const outerR = w * 0.72;
@@ -968,7 +999,6 @@ function drawRealityFloor(w, h) {
   ctx.fillStyle = tunnel;
   ctx.fillRect(0, 0, w, h);
 }
-
 function animate() {
   requestAnimationFrame(animate);
   state.time += 0.016;
@@ -991,7 +1021,10 @@ function animate() {
       state.signal = 5;
     }
 
-    if (state.warmFlash > 0) state.warmFlash = Math.max(0, state.warmFlash - 0.02);
+    if (state.warmFlash > 0) state.warmFlash = Math.max(0, state.warmFlash - 0.014);
+    if (state.coldShift > 0) state.coldShift = Math.max(0, state.coldShift - 0.008);
+
+    state.currHover = (state.currHover || 0) + (state.hoverShift - (state.currHover || 0)) * 0.14;
 
     const sig = Math.max(0, Math.floor(state.signal));
     const ratio = sig / 100;
@@ -1046,18 +1079,22 @@ function animate() {
       desiredTilt = state.currX * 1.2;
     }
 
-
     state.camMoveX += (desiredMoveX - state.camMoveX) * 0.06;
     state.camMoveY += (desiredMoveY - state.camMoveY) * 0.08;
     state.camScale += (desiredScale - state.camScale) * 0.08;
 
     viewport.style.transform = `translate3d(${state.camMoveX}px, ${state.camMoveY}px, 0) scale(${state.camScale}) rotate(${desiredTilt}deg)`;
 
-    const saturate = Math.max(0.1, (0.35 + ratio * 0.75 + state.warmFlash * 0.5) - state.symptomLevel * 0.5);
-    const brightness = Math.max(0.25, (0.7 + ratio * 0.3 + state.warmFlash * 0.35) - state.symptomLevel * 0.45);
+    const hoverWarm = Math.max(0, -state.currHover);
+    const hoverCold = Math.max(0, state.currHover);
+
+    const saturate = Math.max(0.08, (0.35 + ratio * 0.75 + (state.warmFlash + hoverWarm) * 0.65) - (state.symptomLevel + state.coldShift + hoverCold) * 0.55);
+    const brightness = state.currentNode === "rooftop_edge"
+      ? 0
+      : Math.max(0.22, (0.72 + ratio * 0.3 + (state.warmFlash + hoverWarm) * 0.45) - (state.symptomLevel + state.coldShift + hoverCold) * 0.45);
     const blur = state.currentNode === "rooftop_edge"
-      ? state.fallProgress * 4
-      : (state.symptomLevel * 1.8 + state.warmFlash * 2.5);
+      ? 0
+      : (state.symptomLevel * 1.8 + state.warmFlash * 2.2);
     bgLayer.style.filter = `saturate(${saturate}) brightness(${brightness}) blur(${blur}px)`;
 
     if (state.location === "kitchen") {
@@ -1066,6 +1103,49 @@ function animate() {
       drawCarScene(canvas.width, canvas.height, ratio, state.camMoveX, state.camMoveY);
     } else if (state.location === "rooftop") {
       drawRooftopScene(canvas.width, canvas.height, ratio, state.camMoveX, state.camMoveY);
+    }
+
+    if (state.currentNode === "rooftop_edge") {
+      ctx.fillStyle = "rgba(0, 0, 0, 0.96)";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    } else {
+      const sigDrop = Math.max(0, (100 - sig) / 100);
+      const totalCold = Math.min(1.2, sigDrop + state.coldShift * 0.6 + hoverCold * 0.85 - (state.warmFlash * 0.55 + hoverWarm * 0.75));
+      const darkness = Math.min(1, Math.max(0, totalCold));
+
+      const innerR = Math.max(canvas.width * 0.05, canvas.width * (0.64 - darkness * 0.54));
+      const outerR = canvas.width * 0.74;
+      const edgeAlpha = Math.min(0.98, Math.max(0.0, 0.12 + darkness * 0.88));
+
+      const sigVignette = ctx.createRadialGradient(
+        canvas.width / 2, canvas.height / 2, innerR,
+        canvas.width / 2, canvas.height / 2, outerR
+      );
+      sigVignette.addColorStop(0, "rgba(0, 0, 0, 0)");
+      sigVignette.addColorStop(0.65, `rgba(6, 12, 24, ${edgeAlpha * 0.72})`);
+      sigVignette.addColorStop(1, `rgba(2, 6, 14, ${edgeAlpha})`);
+      ctx.fillStyle = sigVignette;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Холодный оттенок по экрану при падении сигнала / наведении на холодный выбор
+      const coldTint = Math.min(0.35, Math.max(0, (state.coldShift * 0.25 + hoverCold * 0.28 + sigDrop * 0.15) - (state.warmFlash + hoverWarm) * 0.3));
+      if (coldTint > 0.01) {
+        ctx.fillStyle = `rgba(30, 58, 138, ${coldTint})`;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      // Яркое тёплое свечение при повышении сигнала / наведении на тёплый выбор
+      const warmTint = Math.min(0.42, Math.max(0, state.warmFlash * 0.32 + hoverWarm * 0.35));
+      if (warmTint > 0.01) {
+        const warmGlow = ctx.createRadialGradient(
+          canvas.width / 2, canvas.height / 2, canvas.width * 0.08,
+          canvas.width / 2, canvas.height / 2, canvas.width * 0.75
+        );
+        warmGlow.addColorStop(0, `rgba(254, 240, 138, ${warmTint * 0.7})`);
+        warmGlow.addColorStop(1, `rgba(245, 158, 11, ${warmTint})`);
+        ctx.fillStyle = warmGlow;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
     }
 
     if (state.signal <= 0) triggerCrash();
@@ -1085,4 +1165,3 @@ function animate() {
 }
 
 animate();
-
