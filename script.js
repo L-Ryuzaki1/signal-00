@@ -1194,69 +1194,37 @@ function animate() {
 animate();
 function applyMobileScale() {
   const isTouch = "ontouchstart" in window || navigator.maxTouchPoints > 0;
-  const isSmallScreen = window.innerWidth <= 1024 || window.innerHeight <= 560;
+  if (!isTouch && window.innerHeight > 560) return;
 
-  if (!isTouch && !isSmallScreen) return;
-
+  const scale = Math.min(0.62, Math.max(0.45, window.innerHeight / 780));
   const box = document.getElementById("dialogue-box");
   const hud = document.getElementById("hud");
   const hint = document.getElementById("controls-hint");
-  const sub = document.getElementById("subtitle");
-  const choices = document.getElementById("choices-container");
   const intro = document.querySelector(".intro-content");
 
   if (hint) hint.style.display = "none";
 
   if (hud) {
-    hud.style.top = "8px";
-    hud.style.left = "12px";
-    hud.style.transform = "scale(0.75)";
+    hud.style.transform = `scale(${scale + 0.08})`;
     hud.style.transformOrigin = "top left";
   }
 
   if (box) {
-    box.style.bottom = "8px";
     box.style.left = "50%";
-    box.style.right = "auto";
-    box.style.transform = "translateX(-50%)";
-    box.style.width = "68vw";
-    box.style.maxWidth = "520px";
-    box.style.maxHeight = "35vh";
-    box.style.padding = "7px 12px";
-    box.style.overflowY = "auto";
-  }
-
-  if (sub) {
-    sub.style.fontSize = "11px";
-    sub.style.lineHeight = "1.28";
-    sub.style.marginBottom = "6px";
-  }
-
-  if (choices) {
-    choices.style.display = "flex";
-    choices.style.flexDirection = "row";
-    choices.style.gap = "6px";
+    box.style.bottom = "10px";
+    box.style.width = "720px";
+    box.style.maxWidth = "92vw";
+    box.style.transform = `translateX(-50%) scale(${scale})`;
+    box.style.transformOrigin = "bottom center";
   }
 
   if (intro) {
-    intro.style.transform = "scale(0.72)";
+    intro.style.transform = `scale(${scale + 0.08})`;
+    intro.style.transformOrigin = "center center";
   }
 }
 
-const origGoToNode = goToNode;
-goToNode = function(nodeKey) {
-  origGoToNode(nodeKey);
-  const isTouch = "ontouchstart" in window || navigator.maxTouchPoints > 0;
-  const isSmallScreen = window.innerWidth <= 1024 || window.innerHeight <= 560;
-  if (isTouch || isSmallScreen) {
-    document.querySelectorAll(".choice-btn").forEach(btn => {
-      btn.style.flex = "1";
-      btn.style.padding = "5px 8px";
-      btn.style.fontSize = "10px";
-      btn.style.lineHeight = "1.22";
-    });
-  }
-};
-
 window.addEventListener("resize", applyMobileScale);
+window.addEventListener("orientationchange", () => setTimeout(applyMobileScale, 150));
 applyMobileScale();
+
