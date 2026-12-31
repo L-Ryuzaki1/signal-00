@@ -230,4 +230,116 @@ body {
   border-color: #fbbf24;
   transform: translateX(4px);
 }
+/* Предупреждение о вертикальной ориентации на мобильных */
+#rotate-warning {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #050608;
+  color: #fbbf24;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  font-family: inherit;
+}
 
+.rotate-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+@media screen and (max-width: 900px) and (orientation: portrait) {
+  #rotate-warning {
+    display: flex;
+  }
+}
+
+/* Адаптация под мобильные экраны (горизонтальный режим) */
+/* Адаптация под мобильные экраны (горизонтальный режим — пропорции как на ПК) */
+@media screen and (max-width: 950px) {
+  html, body {
+    height: 100dvh;
+    overflow: hidden;
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #viewport {
+    height: 100dvh;
+  }
+
+  #hud {
+    top: 8px;
+    left: 14px;
+    right: 14px;
+    transform: scale(0.82);
+    transform-origin: top left;
+  }
+
+  #controls-hint {
+    display: none;
+  }
+
+  #dialogue-box {
+    bottom: 8px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: min(76vw, 560px);
+    max-width: 76vw;
+    max-height: 40dvh;
+    padding: 8px 12px;
+    border-radius: 8px;
+    overflow-y: auto;
+  }
+
+  #subtitle {
+    font-size: 11px;
+    line-height: 1.3;
+    margin-bottom: 6px;
+  }
+
+  #choices-container {
+    display: flex;
+    flex-direction: row;
+    gap: 6px;
+  }
+
+  .choice-btn {
+    flex: 1;
+    padding: 6px 8px;
+    font-size: 10.5px;
+    line-height: 1.25;
+  }
+
+  .intro-content {
+    max-width: 80vw;
+    padding: 14px;
+  }
+
+  .intro-tag {
+    font-size: 10px;
+    margin-bottom: 6px;
+  }
+
+  .intro-title {
+    font-size: 24px;
+    margin-bottom: 8px;
+  }
+
+  .intro-subtitle {
+    font-size: 12px;
+    line-height: 1.35;
+    margin-bottom: 14px;
+  }
+
+  #start-btn {
+    padding: 9px 20px;
+    font-size: 12px;
+  }
+}
