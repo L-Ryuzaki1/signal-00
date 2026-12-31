@@ -1213,7 +1213,7 @@ function applyMobileScale() {
     box.style.setProperty("left", "50%", "important");
     box.style.setProperty("right", "auto", "important");
     box.style.setProperty("bottom", "10px", "important");
-    box.style.setProperty("width", "860px", "important");
+    box.style.setProperty("width", "800px", "important");
     box.style.setProperty("max-width", "none", "important");
     box.style.setProperty("max-height", "none", "important");
     box.style.setProperty("transform", `translateX(-50%) scale(${scale})`, "important");
