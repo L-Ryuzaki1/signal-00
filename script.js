@@ -20,7 +20,6 @@ let state = {
   fallProgress: 0,
   symptomLevel: 0,
   hoverShift: 0,
-  hoverShift: 0,
   coldShift: 0
 };
 
@@ -31,6 +30,12 @@ function startGame() {
   }
   const intro = document.getElementById("intro-screen");
   if (intro) intro.classList.add("hidden");
+
+  const hint = document.getElementById("controls-hint");
+  if (hint && ("ontouchstart" in window || navigator.maxTouchPoints > 0)) {
+    hint.textContent = "Проведи пальцем по экрану, чтобы осмотреться";
+  }
+
   state.started = true;
   state.warmFlash = 0.8;
 }
@@ -47,10 +52,11 @@ const choicesContainer = document.getElementById("choices-container");
 const dialogueBox = document.getElementById("dialogue-box");
 
 function resize() {
-  canvas.width = viewport.clientWidth;
-  canvas.height = viewport.clientHeight;
+  canvas.width = viewport.clientWidth || window.innerWidth;
+  canvas.height = viewport.clientHeight || window.innerHeight;
 }
 window.addEventListener("resize", resize);
+window.addEventListener("orientationchange", () => setTimeout(resize, 150));
 resize();
 
 const storyNodes = {
@@ -482,6 +488,12 @@ function goToNode(nodeKey) {
     btn.onmouseleave = () => {
       state.hoverShift = 0;
     };
+    btn.ontouchstart = () => {
+      state.hoverShift = isCold ? 0.55 : -0.55;
+    };
+    btn.ontouchend = () => {
+      state.hoverShift = 0;
+    };
 
     choicesContainer.appendChild(btn);
   });
@@ -507,6 +519,13 @@ document.addEventListener("mousemove", (e) => {
   state.targetX = (e.clientX / window.innerWidth) * 2 - 1;
   state.targetY = (e.clientY / window.innerHeight) * 2 - 1;
 });
+
+document.addEventListener("touchmove", (e) => {
+  if (e.touches.length > 0) {
+    state.targetX = (e.touches[0].clientX / window.innerWidth) * 2 - 1;
+    state.targetY = (e.touches[0].clientY / window.innerHeight) * 2 - 1;
+  }
+}, { passive: true });
 
 function triggerCrash() {
   if (typeof SoundEngine !== "undefined") SoundEngine.setSceneMode("floor");
@@ -540,6 +559,7 @@ function triggerCrash() {
     flash.style.opacity = "0";
   }, 280);
 }
+
 
 function drawKitchenScene(w, h, sigRatio, offsetX, offsetY) {
   ctx.clearRect(0, 0, w, h);
