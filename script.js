@@ -575,6 +575,13 @@ function drawKitchenScene(w, h, sigRatio, offsetX, offsetY) {
   const jitter = isGlitchNode ? (Math.random() - 0.5) * 5 : 0;
 
   ctx.save();
+  ctx.save();
+  const uiScale = Math.min(1, h / 720);
+  ctx.translate(w / 2, h * 0.45);
+  ctx.scale(uiScale, uiScale);
+  ctx.translate(-w / 2, -h * 0.45);
+  ctx.globalAlpha = Math.max(0.25, sigRatio);
+
   ctx.globalAlpha = Math.max(0.25, sigRatio);
 
   const winX = cx - 340 + offsetX * 0.45;
